@@ -3,6 +3,7 @@ campos = ("Período", "Região ID", "Valor")
 
 historico = []
 
+
 def buscar_regiao(dados, regiao_id):
     encontrados = []
 
@@ -132,18 +133,16 @@ def mostrar_historico():
         print(historico.pop())
 
 
+
 def menu_consultas(dados):
     while True:
         print("\n===== MÓDULO 3 - CONSULTAS =====")
         print("1 - Buscar por região")
         print("2 - Buscar por ano")
         print("3 - Filtrar por região e ano")
-        print("4 - Ordenar valores do maior para o menor")
-        print("5 - Encontrar maior e menor valor")
-        print("6 - Calcular média dos valores")
-        print("7 - Mostrar campos do dataset")
-        print("8 - Histórico de consultas")
-        print("0 - Voltar")
+        print("4 - Calcular média")
+        print("5 - Histórico de consultas")
+        print("0 - Voltar ao menu principal")
 
         opcao = input("Escolha uma opção: ")
 
@@ -164,19 +163,9 @@ def menu_consultas(dados):
             exibir_resultados(resultado)
 
         elif opcao == "4":
-            resultado = ordenar_valores(dados)
-            exibir_resultados(resultado)
-
-        elif opcao == "5":
-            maior_menor_valor(dados)
-
-        elif opcao == "6":
             calcular_media(dados)
 
-        elif opcao == "7":
-            print("Campos disponíveis:", campos)
-
-        elif opcao == "8":
+        elif opcao == "5":
             mostrar_historico()
 
         elif opcao == "0":
@@ -184,3 +173,43 @@ def menu_consultas(dados):
 
         else:
             print("Opção inválida.")
+
+def menu_datasets(datasets):
+    while True:
+        print("\n===== MENU PRINCIPAL =====")
+        print("1 - Homicídios de jovens")
+        print("2 - Homicídios de mulheres")
+        print("3 - Óbitos por arma de fogo")
+        print("4 - Suicídios")
+        print("0 - Sair")
+
+        opcao = input("Escolha o tipo de consulta: ")
+
+        if opcao == "1":
+            menu_consultas(datasets["jovens"])
+
+        elif opcao == "2":
+            menu_consultas(datasets["mulheres"])
+
+        elif opcao == "3":
+            menu_consultas(datasets["armas"])
+
+        elif opcao == "4":
+            menu_consultas(datasets["suicidios"])
+
+        elif opcao == "0":
+            print("Programa encerrado.")
+            break
+
+        else:
+            print("Opção inválida.")
+
+
+datasets = {
+    "jovens": dados_jovens,
+    "mulheres": dados_mulheres,
+    "armas": dados_armas,
+    "suicidios": dados_suicidios
+}
+
+menu_datasets(datasets)
