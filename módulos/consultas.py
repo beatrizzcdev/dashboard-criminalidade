@@ -3,21 +3,23 @@ import csv
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
+PASTA_DADOS = PASTA / "dados"
+
 ARQUIVOS = {
     "1": {
-        "nome": "Homicidios de mulheres",
+        "nome": "Homicídios de mulheres",
         "arquivo": "Homicidios_Mulheres_paises_regioes_regioes_dados.csv"
     },
     "2": {
-        "nome": "Homicidios de jovens",
+        "nome": "Homicídios de jovens",
         "arquivo": "Homicidios_de_Jovens_paises_regioes_regioes_dados.csv"
     },
     "3": {
-        "nome": "Obitos por armas de fogo",
+        "nome": "Óbitos por armas de fogo",
         "arquivo": "Obitos_por_Armas_de_Fogo_paises_regioes_regioes_dados.csv"
     },
     "4": {
-        "nome": "Suicidios",
+        "nome": "Suicídios",
         "arquivo": "Suicidios_paises_regioes_estados_regioes_dados.csv"
     }
 }
@@ -26,19 +28,9 @@ historico = []
 
 
 def carregar_dados(nome_arquivo):
-    caminhos = [
-        PASTA / nome_arquivo,
-        PASTA / "dados" / nome_arquivo
-    ]
+    caminho = PASTA_DADOS / nome_arquivo
 
-    caminho = None
-
-    for arquivo in caminhos:
-        if arquivo.exists():
-            caminho = arquivo
-            break
-
-    if caminho is None:
+    if not caminho.exists():
         raise FileNotFoundError(nome_arquivo)
 
     with open(caminho, "r", encoding="utf-8-sig", newline="") as f:
@@ -55,7 +47,10 @@ def carregar_dados(nome_arquivo):
         if leitor.fieldnames is None:
             raise ValueError("O arquivo CSV está vazio.")
 
-        leitor.fieldnames = [campo.strip().replace("\ufeff", "") for campo in leitor.fieldnames]
+        leitor.fieldnames = [
+            campo.strip().replace("\ufeff", "")
+            for campo in leitor.fieldnames
+        ]
 
         obrigatorios = ("Período", "Região ID", "Valor")
 
@@ -171,15 +166,16 @@ def menu_principal():
     while True:
         print("===== MENU PRINCIPAL =====")
 
-        for numero, (nome, arquivo) in ARQUIVOS.items():
-            print(numero, "-", nome)
+        for numero, informacoes in ARQUIVOS.items():
+            print(numero, "-", informacoes["nome"])
 
         print("0 - Sair")
 
         opcao = input("Escolha o tipo de consulta: ")
 
         if opcao in ARQUIVOS:
-            nome, arquivo = ARQUIVOS[opcao]
+            nome = ARQUIVOS[opcao]["nome"]
+            arquivo = ARQUIVOS[opcao]["arquivo"]
 
             try:
                 dados = carregar_dados(arquivo)
@@ -191,7 +187,7 @@ def menu_principal():
 
             except FileNotFoundError:
                 print("Arquivo não encontrado:", arquivo)
-                print("Verifique se ele está na mesma pasta do código ou na pasta dados.")
+                print("Verifique se os CSVs estão dentro da pasta dados.")
 
             except (KeyError, ValueError, csv.Error) as erro:
                 print("Erro ao ler o CSV:", erro)
