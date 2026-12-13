@@ -183,7 +183,7 @@ def montar_relatorio(nome_dataset, dados):
     linhas.append("Registro do maior valor: " + formatar_registro(maior))
     linhas.append("Registro do menor valor: " + formatar_registro(menor))
 
-    linhas.append("\n2. DISTRIBUICAO POR REGIAO")
+    linhas.append("2. DISTRIBUICAO POR REGIAO")
     frequencia = contar_por_regiao(dados)
     percentuais = calcular_percentuais(frequencia, total_registros)
     regioes = sorted(frequencia.keys())
@@ -193,25 +193,25 @@ def montar_relatorio(nome_dataset, dados):
                       + str(frequencia[regiao]) + " registros ("
                       + format(percentuais[regiao], ".2f") + "%)")
 
-    linhas.append("\n3. DEZ MAIORES VALORES")
+    linhas.append("3. DEZ MAIORES VALORES")
     maiores = ordenar_registros(dados, True)
     limite = min(10, len(maiores))
     for i in range(limite):
         linhas.append(str(i + 1) + ". " + formatar_registro(maiores[i]))
 
-    linhas.append("\n4. DEZ MENORES VALORES")
+    linhas.append("4. DEZ MENORES VALORES")
     menores = ordenar_registros(dados, False)
     limite = min(10, len(menores))
     for i in range(limite):
         linhas.append(str(i + 1) + ". " + formatar_registro(menores[i]))
 
-    linhas.append("\n5. EVOLUCAO ANUAL")
+    linhas.append("5. EVOLUCAO ANUAL")
     totais_anuais = calcular_total_por_ano(dados)
     anos = sorted(totais_anuais.keys())
     for ano in anos:
         linhas.append(ano + ": " + str(totais_anuais[ano]))
 
-    linhas.append("\n6. INSIGHTS DOS DADOS")
+    linhas.append("6. INSIGHTS DOS DADOS")
     linhas.append("O conjunto possui " + str(total_registros) + " registros.")
     linhas.append("A media dos valores registrados e " + format(media, ".2f") + ".")
     linhas.append("O maior registro foi de " + str(maior["Valor"])
@@ -235,7 +235,7 @@ def montar_relatorio(nome_dataset, dados):
         linhas.append("O ano com menor soma de valores foi " + ano_menor_total
                       + ", com " + str(totais_anuais[ano_menor_total]) + ".")
 
-    linhas.append("\nObservacao: a soma anual agrega os valores de todas as regioes")
+    linhas.append("Observacao: a soma anual agrega os valores de todas as regioes")
     linhas.append("presentes no arquivo para cada ano. A interpretacao depende")
     linhas.append("da unidade e da metodologia da fonte original dos dados.")
     linhas.append("====================================================")
@@ -264,7 +264,7 @@ def gerar_arquivo_relatorio(chave):
 
 def menu_relatorio():
     while True:
-        print("\n===== MODULO 5 - RELATORIOS =====")
+        print("===== MODULO 5 - RELATORIOS =====")
         print("1 - Homicidios de mulheres")
         print("2 - Homicidios de jovens")
         print("3 - Obitos por armas de fogo")
