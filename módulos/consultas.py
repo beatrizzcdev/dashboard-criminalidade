@@ -5,10 +5,22 @@ from pathlib import Path
 PASTA = Path(__file__).resolve().parent
 
 ARQUIVOS = {
-    "1": ("Homicídios de mulheres", "Homicidios_Mulheres_paises_regioes_regioes_dados.csv"),
-    "2": ("Homicídios de jovens", "Homicidios_de_Jovens_paises_regioes_regioes_dados.csv"),
-    "3": ("Óbitos por armas de fogo", "Obitos_por_Armas_de_Fogo_paises_regioes_regioes_dados.csv"),
-    "4": ("Suicídios", "Suicidios_paises_regioes_estados_regioes_dados.csv")
+    "1": {
+        "nome": "Homicídios de mulheres",
+        "arquivo": "Homicidios_Mulheres_paises_regioes_regioes_dados.csv"
+    },
+    "2": {
+        "nome": "Homicídios de jovens",
+        "arquivo": "Homicidios_de_Jovens_paises_regioes_regioes_dados.csv"
+    },
+    "3": {
+        "nome": "Óbitos por armas de fogo",
+        "arquivo": "Obitos_por_Armas_de_Fogo_paises_regioes_regioes_dados.csv"
+    },
+    "4": {
+        "nome": "Suicídios",
+        "arquivo": "Suicidios_paises_regioes_estados_regioes_dados.csv"
+    }
 }
 
 historico = []
@@ -44,7 +56,10 @@ def carregar_dados(nome_arquivo):
         if leitor.fieldnames is None:
             raise ValueError("O arquivo CSV está vazio.")
 
-        leitor.fieldnames = [campo.strip().replace("\ufeff", "") for campo in leitor.fieldnames]
+        leitor.fieldnames = [
+            campo.strip().replace("\ufeff", "")
+            for campo in leitor.fieldnames
+        ]
 
         obrigatorios = ("Período", "Região ID", "Valor")
 
@@ -87,9 +102,10 @@ def calcular_media(dados):
         print("Nenhum registro encontrado.")
         return
 
-    soma = sum(float(r["Valor"]) for r in dados)
+    valores = [float(r["Valor"]) for r in dados]
+    media = sum(valores) / len(valores)
 
-    print(f"Média dos valores: {soma / len(dados):.2f}")
+    print(f"Média dos valores: {media:.2f}")
     historico.append("Cálculo da média")
 
 
@@ -160,15 +176,16 @@ def menu_principal():
     while True:
         print("\n===== MENU PRINCIPAL =====")
 
-        for numero, (nome, arquivo) in ARQUIVOS.items():
-            print(numero, "-", nome)
+        for numero, informacoes in ARQUIVOS.items():
+            print(numero, "-", informacoes["nome"])
 
         print("0 - Sair")
 
         opcao = input("Escolha o tipo de consulta: ")
 
         if opcao in ARQUIVOS:
-            nome, arquivo = ARQUIVOS[opcao]
+            nome = ARQUIVOS[opcao]["nome"]
+            arquivo = ARQUIVOS[opcao]["arquivo"]
 
             try:
                 dados = carregar_dados(arquivo)
