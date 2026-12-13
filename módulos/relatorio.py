@@ -7,69 +7,10 @@
 
 
 
-ARQUIVOS = {
-    "1": {
-        "nome": "Homicidios de mulheres",
-        "arquivo": "Homicidios_Mulheres_paises_regioes_regioes_dados.csv"
-    },
-    "2": {
-        "nome": "Homicidios de jovens",
-        "arquivo": "Homicidios_de_Jovens_paises_regioes_regioes_dados.csv"
-    },
-    "3": {
-        "nome": "Obitos por armas de fogo",
-        "arquivo": "Obitos_por_Armas_de_Fogo_paises_regioes_regioes_dados.csv"
-    },
-    "4": {
-        "nome": "Suicidios",
-        "arquivo": "Suicidios_paises_regioes_estados_regioes_dados.csv"
-    }
-}
-
-
-def importar_dados(caminho):
-    
-    dados = []
-
-    try:
-        arquivo = open(caminho, "r", encoding="utf-8-sig")
-        linhas = arquivo.readlines()
-        arquivo.close()
-    except FileNotFoundError:
-        print("Arquivo nao encontrado:", caminho)
-        return dados
-
-    if len(linhas) == 0:
-        return dados
-
-    cabecalho = linhas[0].strip().split(",")
-
-    for linha in linhas[1:]:
-        linha = linha.strip()
-        if linha == "":
-            continue
-
-        valores = linha.split(",")
-        if len(valores) != len(cabecalho):
-            continue
-
-        registro = {}
-        for i in range(len(cabecalho)):
-            registro[cabecalho[i].strip()] = valores[i].strip()
-
-        try:
-            registro["Valor"] = float(registro["Valor"])
-            dados.append(registro)
-        except (ValueError, KeyError):
-            continue
-
-    return dados
-
-
 def calcular_soma(dados):
     soma = 0
     for registro in dados:
-        soma += registro["Valor"]
+        soma += registro["valor"]
     return soma
 
 
@@ -84,7 +25,7 @@ def encontrar_maior(dados):
         return None
     maior = dados[0]
     for registro in dados:
-        if registro["Valor"] > maior["Valor"]:
+        if registro["valor"] > maior["valor"]:
             maior = registro
     return maior
 
@@ -94,7 +35,7 @@ def encontrar_menor(dados):
         return None
     menor = dados[0]
     for registro in dados:
-        if registro["Valor"] < menor["Valor"]:
+        if registro["valor"] < menor["valor"]:
             menor = registro
     return menor
 
@@ -102,7 +43,7 @@ def encontrar_menor(dados):
 def contar_por_regiao(dados):
     frequencia = {}
     for registro in dados:
-        regiao = registro["Região ID"]
+        regiao = registro["regiao_id"]
         if regiao in frequencia:
             frequencia[regiao] += 1
         else:
@@ -127,9 +68,9 @@ def ordenar_registros(dados, decrescente=False):
     for i in range(len(ordenados)):
         for j in range(i + 1, len(ordenados)):
             trocar = False
-            if decrescente and ordenados[j]["Valor"] > ordenados[i]["Valor"]:
+            if decrescente and ordenados[j]["valor"] > ordenados[i]["valor"]:
                 trocar = True
-            elif not decrescente and ordenados[j]["Valor"] < ordenados[i]["Valor"]:
+            elif not decrescente and ordenados[j]["valor"] < ordenados[i]["valor"]:
                 trocar = True
 
             if trocar:
@@ -141,18 +82,18 @@ def ordenar_registros(dados, decrescente=False):
 def calcular_total_por_ano(dados):
     totais = {}
     for registro in dados:
-        ano = registro["Período"][:4]
+        ano = str(registro["periodo"])[:4]
         if ano in totais:
-            totais[ano] += registro["Valor"]
+            totais[ano] += registro["valor"]
         else:
-            totais[ano] = registro["Valor"]
+            totais[ano] = registro["valor"]
     return totais
 
 
 def formatar_registro(registro):
-    return ("Periodo: " + registro["Período"][:10]
-            + " | Regiao ID: " + registro["Região ID"]
-            + " | Valor: " + str(registro["Valor"]))
+    return ("Periodo: " + str(registro["periodo"])[:10]
+            + " | Regiao ID: " + str(registro["regiao_id"])
+            + " | Valor: " + str(registro["valor"]))
 
 
 def montar_relatorio(nome_dataset, dados):
@@ -178,8 +119,8 @@ def montar_relatorio(nome_dataset, dados):
     linhas.append("Quantidade de registros: " + str(total_registros))
     linhas.append("Soma dos valores: " + str(soma))
     linhas.append("Media dos valores: " + format(media, ".2f"))
-    linhas.append("Maior valor: " + str(maior["Valor"]))
-    linhas.append("Menor valor: " + str(menor["Valor"]))
+    linhas.append("Maior valor: " + str(maior["valor"]))
+    linhas.append("Menor valor: " + str(menor["valor"]))
     linhas.append("Registro do maior valor: " + formatar_registro(maior))
     linhas.append("Registro do menor valor: " + formatar_registro(menor))
 
@@ -189,7 +130,7 @@ def montar_relatorio(nome_dataset, dados):
     regioes = sorted(frequencia.keys())
 
     for regiao in regioes:
-        linhas.append("Regiao ID " + regiao + ": "
+        linhas.append("Regiao ID " + str(regiao) + ": "
                       + str(frequencia[regiao]) + " registros ("
                       + format(percentuais[regiao], ".2f") + "%)")
 
@@ -214,12 +155,12 @@ def montar_relatorio(nome_dataset, dados):
     linhas.append("6. INSIGHTS DOS DADOS")
     linhas.append("O conjunto possui " + str(total_registros) + " registros.")
     linhas.append("A media dos valores registrados e " + format(media, ".2f") + ".")
-    linhas.append("O maior registro foi de " + str(maior["Valor"])
-                  + ", na regiao " + maior["Região ID"]
-                  + ", em " + maior["Período"][:4] + ".")
-    linhas.append("O menor registro foi de " + str(menor["Valor"])
-                  + ", na regiao " + menor["Região ID"]
-                  + ", em " + menor["Período"][:4] + ".")
+    linhas.append("O maior registro foi de " + str(maior["valor"])
+                  + ", na regiao " + str(maior["regiao_id"])
+                  + ", em " + str(maior["periodo"])[:4] + ".")
+    linhas.append("O menor registro foi de " + str(menor["valor"])
+                  + ", na regiao " + str(menor["regiao_id"])
+                  + ", em " + str(menor["periodo"])[:4] + ".")
 
     if len(anos) > 0:
         ano_maior_total = anos[0]
@@ -243,16 +184,22 @@ def montar_relatorio(nome_dataset, dados):
     return "\n".join(linhas)
 
 
-def gerar_arquivo_relatorio(chave):
-    informacoes = ARQUIVOS[chave]
-    dados = importar_dados(informacoes["arquivo"])
+def obter_nome_base(caminho):
+    # essa funçao eh só pra tirar a pasta e a extensao: "dados/Suicidios.csv" -> "Suicidios"
+    nome = caminho.replace("\\", "/").split("/")[-1]
+    if nome.lower().endswith(".csv"):
+        nome = nome[:-4]
+    return nome
 
-    if len(dados) == 0:
-        print("Nao foi possivel gerar o relatorio.")
+
+def gerar_arquivo_relatorio(caminho, dados):
+    if dados is None or len(dados) == 0:
+        print("Nao existem dados carregados para gerar o relatorio.")
         return
 
-    conteudo = montar_relatorio(informacoes["nome"], dados)
-    nome_saida = "relatorio_" + chave + ".txt"
+    nome_base = obter_nome_base(caminho)
+    conteudo = montar_relatorio(nome_base, dados)
+    nome_saida = "relatorio_" + nome_base + ".txt"
 
     arquivo = open(nome_saida, "w", encoding="utf-8")
     arquivo.write(conteudo)
@@ -262,30 +209,29 @@ def gerar_arquivo_relatorio(chave):
     print("Quantidade de registros analisados:", len(dados))
 
 
-def menu_relatorio():
+def menu_relatorio(datasets):
+    caminhos = list(datasets.keys())
+
     while True:
         print("===== MODULO 5 - RELATORIOS =====")
-        print("1 - Homicidios de mulheres")
-        print("2 - Homicidios de jovens")
-        print("3 - Obitos por armas de fogo")
-        print("4 - Suicidios")
-        print("5 - Gerar todos os relatorios")
+        for i in range(len(caminhos)):
+            print(str(i + 1) + " - " + obter_nome_base(caminhos[i]))
+        print(str(len(caminhos) + 1) + " - Gerar todos os relatorios")
         print("0 - Sair")
 
         opcao = input("Escolha uma opcao: ")
 
-        if opcao in ARQUIVOS:
-            gerar_arquivo_relatorio(opcao)
-        elif opcao == "5":
-            for chave in ARQUIVOS:
-                gerar_arquivo_relatorio(chave)
+        if opcao.isdigit() and 1 <= int(opcao) <= len(caminhos):
+            caminho = caminhos[int(opcao) - 1]
+            gerar_arquivo_relatorio(caminho, datasets[caminho])
+
+        elif opcao == str(len(caminhos) + 1):
+            for caminho in caminhos:
+                gerar_arquivo_relatorio(caminho, datasets[caminho])
+
         elif opcao == "0":
             print("Modulo de relatorios encerrado.")
             break
+
         else:
             print("Opcao invalida. Tente novamente.")
-
-
-# executa o menu quando este arquivo e iniciado diretamente.
-if __name__ == "__main__":
-    menu_relatorio()
