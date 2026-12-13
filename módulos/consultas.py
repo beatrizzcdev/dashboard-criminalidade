@@ -3,22 +3,21 @@ import csv
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
-
 ARQUIVOS = {
     "1": {
-        "nome": "Homicídios de mulheres",
+        "nome": "Homicidios de mulheres",
         "arquivo": "Homicidios_Mulheres_paises_regioes_regioes_dados.csv"
     },
     "2": {
-        "nome": "Homicídios de jovens",
+        "nome": "Homicidios de jovens",
         "arquivo": "Homicidios_de_Jovens_paises_regioes_regioes_dados.csv"
     },
     "3": {
-        "nome": "Óbitos por armas de fogo",
+        "nome": "Obitos por armas de fogo",
         "arquivo": "Obitos_por_Armas_de_Fogo_paises_regioes_regioes_dados.csv"
     },
     "4": {
-        "nome": "Suicídios",
+        "nome": "Suicidios",
         "arquivo": "Suicidios_paises_regioes_estados_regioes_dados.csv"
     }
 }
@@ -56,10 +55,7 @@ def carregar_dados(nome_arquivo):
         if leitor.fieldnames is None:
             raise ValueError("O arquivo CSV está vazio.")
 
-        leitor.fieldnames = [
-            campo.strip().replace("\ufeff", "")
-            for campo in leitor.fieldnames
-        ]
+        leitor.fieldnames = [campo.strip().replace("\ufeff", "") for campo in leitor.fieldnames]
 
         obrigatorios = ("Período", "Região ID", "Valor")
 
@@ -102,10 +98,9 @@ def calcular_media(dados):
         print("Nenhum registro encontrado.")
         return
 
-    valores = [float(r["Valor"]) for r in dados]
-    media = sum(valores) / len(valores)
+    soma = sum(float(r["Valor"]) for r in dados)
 
-    print(f"Média dos valores: {media:.2f}")
+    print(f"Média dos valores: {soma / len(dados):.2f}")
     historico.append("Cálculo da média")
 
 
@@ -115,7 +110,7 @@ def exibir_resultados(resultados):
         return
 
     for registro in resultados:
-        print("\nPeríodo:", registro["Período"])
+        print("Período:", registro["Período"])
         print("Região:", registro["Região ID"])
         print("Valor:", registro["Valor"])
         print("------------------------")
@@ -128,7 +123,7 @@ def mostrar_historico():
         print("Nenhuma consulta realizada.")
         return
 
-    print("\nHistórico de consultas:")
+    print("Histórico de consultas:")
 
     while historico:
         print(historico.pop())
@@ -136,7 +131,7 @@ def mostrar_historico():
 
 def menu_consultas(dados):
     while True:
-        print("\n===== MÓDULO 3 - CONSULTAS =====")
+        print("===== MÓDULO 3 - CONSULTAS =====")
         print("1 - Buscar por região")
         print("2 - Buscar por ano")
         print("3 - Filtrar por região e ano")
@@ -174,33 +169,32 @@ def menu_consultas(dados):
 
 def menu_principal():
     while True:
-        print("\n===== MENU PRINCIPAL =====")
+        print("===== MENU PRINCIPAL =====")
 
-        for numero, informacoes in ARQUIVOS.items():
-            print(numero, "-", informacoes["nome"])
+        for numero, (nome, arquivo) in ARQUIVOS.items():
+            print(numero, "-", nome)
 
         print("0 - Sair")
 
         opcao = input("Escolha o tipo de consulta: ")
 
         if opcao in ARQUIVOS:
-            nome = ARQUIVOS[opcao]["nome"]
-            arquivo = ARQUIVOS[opcao]["arquivo"]
+            nome, arquivo = ARQUIVOS[opcao]
 
             try:
                 dados = carregar_dados(arquivo)
 
-                print("\nDataset selecionado:", nome)
+                print("Dataset selecionado:", nome)
                 print("Registros carregados:", len(dados))
 
                 menu_consultas(dados)
 
             except FileNotFoundError:
-                print("\nArquivo não encontrado:", arquivo)
+                print("Arquivo não encontrado:", arquivo)
                 print("Verifique se ele está na mesma pasta do código ou na pasta dados.")
 
             except (KeyError, ValueError, csv.Error) as erro:
-                print("\nErro ao ler o CSV:", erro)
+                print("Erro ao ler o CSV:", erro)
 
         elif opcao == "0":
             print("Programa encerrado.")
