@@ -34,35 +34,26 @@ def carregar_dados(nome_arquivo):
         raise FileNotFoundError(nome_arquivo)
 
     with open(caminho, "r", encoding="utf-8-sig", newline="") as f:
-        amostra = f.read(4096)
-        f.seek(0)
-
-        try:
-            separador = csv.Sniffer().sniff(amostra, delimiters=",;").delimiter
-        except csv.Error:
-            separador = ","
-
-        leitor = csv.DictReader(f, delimiter=separador)
+        leitor = csv.DictReader(f)
 
         if leitor.fieldnames is None:
             raise ValueError("O arquivo CSV está vazio.")
 
-        leitor.fieldnames = [
-            campo.strip().replace("\ufeff", "")
-            for campo in leitor.fieldnames
-        ]
-
-        obrigatorios = ("Período", "Região ID", "Valor")
-
-        if not all(campo in leitor.fieldnames for campo in obrigatorios):
-            raise ValueError("As colunas do CSV não correspondem ao formato esperado.")
-
         dados = []
 
         for registro in leitor:
-            regiao = registro["Região ID"].strip()
+            registro = {
+                chave.strip().lower().replace(" ", "_").replace("í", "i"): valor.strip()
+                for chave, valor in registro.items()
+                if chave is not None and valor is not None
+            }
 
-            if regiao not in ("6", "7"):
+            obrigatorios = ("periodo", "regiao_id", "valor")
+
+            if not all(campo in registro for campo in obrigatorios):
+                raise ValueError("As colunas do CSV não correspondem ao formato esperado.")
+
+            if registro["regiao_id"] not in ("6", "7"):
                 dados.append(registro)
 
     return dados
@@ -70,12 +61,12 @@ def carregar_dados(nome_arquivo):
 
 def buscar_regiao(dados, regiao):
     historico.append("Busca pela região: " + str(regiao))
-    return [r for r in dados if r["Região ID"].strip() == str(regiao).strip()]
+    return [r for r in dados if r["regiao_id"] == str(regiao).strip()]
 
 
 def buscar_periodo(dados, ano):
     historico.append("Busca pelo ano: " + str(ano))
-    return [r for r in dados if r["Período"].strip()[:4] == str(ano)]
+    return [r for r in dados if r["periodo"] == str(ano).strip()]
 
 
 def filtrar_regiao_periodo(dados, regiao, ano):
@@ -83,8 +74,8 @@ def filtrar_regiao_periodo(dados, regiao, ano):
 
     return [
         r for r in dados
-        if r["Região ID"].strip() == str(regiao).strip()
-        and r["Período"].strip()[:4] == str(ano)
+        if r["regiao_id"] == str(regiao).strip()
+        and r["periodo"] == str(ano).strip()
     ]
 
 
@@ -93,7 +84,7 @@ def calcular_media(dados):
         print("Nenhum registro encontrado.")
         return
 
-    soma = sum(float(r["Valor"]) for r in dados)
+    soma = sum(float(r["valor"]) for r in dados)
 
     print(f"Média dos valores: {soma / len(dados):.2f}")
     historico.append("Cálculo da média")
@@ -105,9 +96,9 @@ def exibir_resultados(resultados):
         return
 
     for registro in resultados:
-        print("Período:", registro["Período"])
-        print("Região:", registro["Região ID"])
-        print("Valor:", registro["Valor"])
+        print("Período:", registro["periodo"])
+        print("Região:", registro["regiao_id"])
+        print("Valor:", registro["valor"])
         print("------------------------")
 
     print("Total de registros:", len(resultados))
