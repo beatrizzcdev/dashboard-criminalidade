@@ -6,7 +6,7 @@ def quantidade_registros(dados):
 def calcular_soma(dados):
     soma = 0
     for registro in dados:
-        soma = soma + int(registro["valor"])
+        soma = soma + registro["valor"]
     return soma
 
 # media dos valores
@@ -21,9 +21,9 @@ def calcular_media(dados):
 def calcular_maximo(dados):
     if len(dados) == 0:
         return 0 
-    maior = int(dados[0]["valor"])
+    maior = dados[0]["valor"]
     for registro in dados:
-        valor = int(registro["valor"])
+        valor = registro["valor"]
         if valor > maior:
             maior = valor
     return maior
@@ -32,9 +32,9 @@ def calcular_maximo(dados):
 def calcular_minimo(dados):
     if len(dados) == 0:
         return 0 
-    menor = int(dados[0]["valor"])
+    menor = dados[0]["valor"]
     for registro in dados:
-        valor = int(registro["valor"])
+        valor = registro["valor"]
         if valor < menor :
             menor = valor
     return menor
@@ -68,14 +68,14 @@ def calcular_percentual(dados):
 # maiores valores
 def top_maiores(dados):
     dados_ordenados = sorted(
-        dados, key=lambda registro: int(registro["valor"]), 
+        dados, key=lambda registro: registro["valor"], 
         reverse= True
     )
     return dados_ordenados[:10]
 # menores valores
 def top_menores(dados):
     dados_ordenados = sorted(
-        dados, key=lambda registro: int(registro["valor"]), 
+        dados, key=lambda registro: registro["valor"], 
     )
     return dados_ordenados[:10]
 
@@ -87,7 +87,7 @@ def calculo_anual(dados):
     evolucao = {}
     for registro in dados:
         ano = registro["periodo"][:4]
-        valor = int(registro["valor"])
+        valor = registro["valor"]
         if ano in evolucao:
             evolucao[ano] += valor
         else:
