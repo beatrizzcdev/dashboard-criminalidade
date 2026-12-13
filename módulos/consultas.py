@@ -1,7 +1,6 @@
 
+import csv
 from pathlib import Path
-from importacao import importar_csv
-from armazenamento import armazenar_dados
 
 PASTA = Path(__file__).resolve().parent
 PASTA_DADOS = PASTA / "dados"
@@ -28,14 +27,46 @@ ARQUIVOS = {
 historico = []
 
 
+def carregar_dados(nome_arquivo):
+    caminho = PASTA_DADOS / nome_arquivo
+
+    if not caminho.exists():
+        raise FileNotFoundError(nome_arquivo)
+
+    with open(caminho, "r", encoding="utf-8-sig", newline="") as f:
+        leitor = csv.DictReader(f)
+
+        if leitor.fieldnames is None:
+            raise ValueError("O arquivo CSV está vazio.")
+
+        dados = []
+
+        for registro in leitor:
+            registro = {
+                chave.strip().lower().replace(" ", "_").replace("í", "i"): valor.strip()
+                for chave, valor in registro.items()
+                if chave is not None and valor is not None
+            }
+
+            obrigatorios = ("periodo", "regiao_id", "valor")
+
+            if not all(campo in registro for campo in obrigatorios):
+                raise ValueError("As colunas do CSV não correspondem ao formato esperado.")
+
+            if registro["regiao_id"] not in ("6", "7"):
+                dados.append(registro)
+
+    return dados
+
+
 def buscar_regiao(dados, regiao):
     historico.append("Busca pela região: " + str(regiao))
-    return [r for r in dados if r["regiao_id"] == int(regiao)]
+    return [r for r in dados if r["regiao_id"] == str(regiao).strip()]
 
 
 def buscar_periodo(dados, ano):
     historico.append("Busca pelo ano: " + str(ano))
-    return [r for r in dados if r["periodo"] == str(ano)]
+    return [r for r in dados if r["periodo"] == str(ano).strip()]
 
 
 def filtrar_regiao_periodo(dados, regiao, ano):
@@ -43,8 +74,8 @@ def filtrar_regiao_periodo(dados, regiao, ano):
 
     return [
         r for r in dados
-        if r["regiao_id"] == int(regiao)
-        and r["periodo"] == str(ano)
+        if r["regiao_id"] == str(regiao).strip()
+        and r["periodo"] == str(ano).strip()
     ]
 
 
@@ -53,7 +84,7 @@ def calcular_media(dados):
         print("Nenhum registro encontrado.")
         return
 
-    soma = sum(r["valor"] for r in dados)
+    soma = sum(float(r["valor"]) for r in dados)
 
     print(f"Média dos valores: {soma / len(dados):.2f}")
     historico.append("Cálculo da média")
@@ -86,7 +117,7 @@ def mostrar_historico():
 
 def menu_consultas(dados):
     while True:
-        print("\n===== MÓDULO 3 - CONSULTAS =====")
+        print("===== MÓDULO 3 - CONSULTAS =====")
         print("1 - Buscar por região")
         print("2 - Buscar por ano")
         print("3 - Filtrar por região e ano")
@@ -98,28 +129,16 @@ def menu_consultas(dados):
 
         if opcao == "1":
             regiao = input("Digite o ID da região: ")
-
-            if regiao.isdigit():
-                exibir_resultados(buscar_regiao(dados, regiao))
-            else:
-                print("ID inválido.")
+            exibir_resultados(buscar_regiao(dados, regiao))
 
         elif opcao == "2":
             ano = input("Digite o ano: ")
-
-            if ano.isdigit():
-                exibir_resultados(buscar_periodo(dados, ano))
-            else:
-                print("Ano inválido.")
+            exibir_resultados(buscar_periodo(dados, ano))
 
         elif opcao == "3":
             regiao = input("Digite o ID da região: ")
             ano = input("Digite o ano: ")
-
-            if regiao.isdigit() and ano.isdigit():
-                exibir_resultados(filtrar_regiao_periodo(dados, regiao, ano))
-            else:
-                print("Região ou ano inválido.")
+            exibir_resultados(filtrar_regiao_periodo(dados, regiao, ano))
 
         elif opcao == "4":
             calcular_media(dados)
@@ -136,34 +155,33 @@ def menu_consultas(dados):
 
 def menu_principal():
     while True:
-        print("\n===== MENU PRINCIPAL =====")
+        print("===== MENU PRINCIPAL =====")
 
         for numero, informacoes in ARQUIVOS.items():
             print(numero, "-", informacoes["nome"])
 
         print("0 - Sair")
 
-        opcao = input("Escolha o dataset: ")
+        opcao = input("Escolha o tipo de consulta: ")
 
         if opcao in ARQUIVOS:
             nome = ARQUIVOS[opcao]["nome"]
             arquivo = ARQUIVOS[opcao]["arquivo"]
-            caminho = PASTA_DADOS / arquivo
 
             try:
-                linhas = importar_csv(caminho)
-                dados = armazenar_dados(linhas)
+                dados = carregar_dados(arquivo)
 
-                print("\nDataset selecionado:", nome)
-                print("Registros armazenados:", len(dados))
+                print("Dataset selecionado:", nome)
+                print("Registros carregados:", len(dados))
 
                 menu_consultas(dados)
 
             except FileNotFoundError:
-                print("Arquivo não encontrado:", caminho)
+                print("Arquivo não encontrado:", arquivo)
+                print("Verifique se os CSVs estão dentro da pasta dados.")
 
-            except (ValueError, IndexError) as erro:
-                print("Erro ao processar os dados:", erro)
+            except (KeyError, ValueError, csv.Error) as erro:
+                print("Erro ao ler o CSV:", erro)
 
         elif opcao == "0":
             print("Programa encerrado.")
